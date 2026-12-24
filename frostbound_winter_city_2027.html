@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FROSTBOUND 2027 — Winter Escape</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;800&display=swap');
+:root{--bg:#061322;--panel:#10283d;--ink:#effaff;--muted:#a9c5d8;--ice:#77e6ff;--line:#b8efff35}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#174b68 0%,var(--bg) 60%);color:var(--ink);font-family:Manrope,Arial,sans-serif;transition:background .5s,color .5s}
+body.neon{--bg:#10091d;--panel:#251333;--ink:#fff0ff;--muted:#d0add8;--ice:#ff69cf;--line:#ff9de755;background:radial-gradient(ellipse at 50% -20%,#54204f,var(--bg) 65%)}
+body.candy{--bg:#fff0f5;--panel:#fff;--ink:#48223d;--muted:#93677f;--ice:#ed528d;--line:#d84d873d;background:radial-gradient(ellipse at 50% -20%,#ffd1e1,var(--bg) 65%)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:8}header,main,footer{position:relative;z-index:1}
+header{position:sticky;top:0;z-index:7;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 5%;background:#061322d9;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+body.neon header{background:#10091ddd}body.candy header{background:#fff0f5e8}
+.logo{font:800 16px Unbounded;letter-spacing:1px}.logo b{color:var(--ice)}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+button,.button{border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:var(--panel);color:var(--ink);font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+button:hover,.button:hover{border-color:var(--ice);transform:translateY(-2px)}
+.primary{background:var(--ice);color:#061322;border-color:transparent}
+main{max-width:1180px;margin:auto;padding:35px 22px 75px}
+.hero{text-align:center;padding:35px 0 25px}.eyebrow{font-size:11px;letter-spacing:5px;color:var(--ice);font-weight:800}
+h1{font:800 clamp(38px,8vw,82px)/1.12 Unbounded;margin:22px 0;text-shadow:0 0 38px color-mix(in srgb,var(--ice),transparent 40%)}
+h1 span{color:var(--ice)}.sub{color:var(--muted)}
+.clock{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:40px 0 22px}
+.unitbox{width:clamp(72px,14vw,145px);height:125px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,var(--panel),transparent);display:grid;place-content:center;gap:8px;box-shadow:0 15px 40px #0003}
+.num{font:800 clamp(26px,5vw,48px) Unbounded;color:var(--ice);font-variant-numeric:tabular-nums}.caption{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.colon{font:800 25px Unbounded;color:var(--ice)}
+.note{max-width:700px;margin:20px auto;padding:15px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);line-height:1.6}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:25px}
+.section-title{text-align:center;font:800 clamp(21px,4vw,30px) Unbounded;margin:58px 0 22px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.emoji{font-size:30px}.card h3{font:600 15px Unbounded}.card p{color:var(--muted);font-size:13px;line-height:1.7}
+#game{scroll-margin-top:85px}#game[hidden]{display:none}.game-shell{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#02070d;box-shadow:0 20px 70px #0007}
+.gamebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 17px;background:#0b1c2b;color:#effaff}
+.gamebar strong{font:700 13px Unbounded;color:#8cecff}.gamebar small{color:#b4d4e5}
+.gameframe{display:block;width:100%;height:min(78vh,800px);min-height:560px;border:0;background:#05090e}
+.game-help{padding:14px 18px;background:#0b1c2b;color:#b4d4e5;font-size:12px;line-height:1.8}
+.game-help a{color:#8cecff}.hint{color:#ffd99a}
+footer{text-align:center;color:var(--muted);padding:30px 15px;border-top:1px solid var(--line);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:7px;color:#a6f5c2;font-size:11px;font-weight:800;letter-spacing:1px}
+.dot{width:8px;height:8px;border-radius:50%;background:#61e69a;box-shadow:0 0 12px #61e69a}
+
+/* GTA-inspired winter neon city atmosphere (original CSS artwork, no game assets) */
+body{background:linear-gradient(180deg,#f7a5b8 0%,#ef8f9e 24%,#665a83 58%,#15253e 100%)}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.82;background:
+ radial-gradient(ellipse at 18% 18%,#ffe4b9aa 0 7%,transparent 34%),
+ radial-gradient(ellipse at 83% 23%,#f35c9b77 0 8%,transparent 35%),
+ linear-gradient(180deg,transparent 0 48%,#101b35aa 100%),
+ repeating-linear-gradient(90deg,transparent 0 7%,#ffffff0a 7.1% 7.3%,transparent 7.4% 14%)}
+body.neon{background:linear-gradient(180deg,#30174e 0%,#8d347d 32%,#33294f 65%,#0b172b 100%)}
+body.candy{background:linear-gradient(180deg,#ffd4df 0%,#f7a5ba 29%,#8c719c 63%,#293954 100%)}
+body[data-scene="aurora"]{background:linear-gradient(180deg,#071d3c 0%,#145b70 38%,#5a668f 68%,#14263b 100%)}
+body[data-scene="forest"]{background:linear-gradient(180deg,#c8e8f4 0%,#86b6c7 35%,#456b79 66%,#172d3a 100%)}
+body[data-scene="night"]{background:linear-gradient(180deg,#100f32 0%,#38275d 35%,#c04d83 68%,#1b1d3b 100%)}
+header{background:#251a35a8!important}
+body.candy header{background:#fff0f5a8!important}
+.interactive-world{margin:54px auto 10px}
+.section-intro{text-align:center;color:var(--muted);margin:-8px auto 24px;max-width:620px}
+.panel{border:1px solid #ffffff38;border-radius:22px;background:linear-gradient(145deg,#ffffff22,#121a354d);box-shadow:0 18px 55px #10142b35;backdrop-filter:blur(16px);padding:20px}
+body.candy .panel{background:linear-gradient(145deg,#fff9 0%,#fff5 55%,#e9b5d65c 100%);border-color:#ffffffb0}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 12px Unbounded;letter-spacing:1px}
+.panel-heading small{font:700 9px Manrope;letter-spacing:1.5px;color:var(--muted)}
+.scene-panel{margin-bottom:16px}
+.scene-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 10px}
+.scene-btn{font-size:12px;background:#ffffff20;border-color:#ffffff45}
+.scene-btn.active{background:var(--ice);color:#18213b;border-color:transparent}
+.scene-caption{font-size:12px;color:var(--muted)}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.radio-panel,.tree-panel{min-height:320px}
+.radio-display{display:flex;align-items:center;gap:18px;margin:27px 0 20px;padding:17px;border-radius:16px;background:#10172b25}
+.radio-station{font:800 16px Unbounded;color:var(--ice)}
+.radio-state{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:7px}
+.radio-eq{height:42px;display:flex;align-items:center;gap:4px}
+.radio-eq i{display:block;width:4px;height:12px;border-radius:5px;background:var(--ice)}
+.radio-eq.playing i{animation:eq .65s ease-in-out infinite alternate}
+.radio-eq i:nth-child(2n){animation-delay:.2s}.radio-eq i:nth-child(3n){animation-delay:.4s}
+@keyframes eq{to{height:38px}}
+.station-list{display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:14px}
+.station{text-align:left;font-size:11px;padding:9px 12px;background:#ffffff24}
+.station.active{border-color:var(--ice);background:#ffffff55}
+.radio-toggle{width:100%}
+.microcopy{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.tree-stage{height:185px;position:relative;display:flex;justify-content:center;align-items:center;margin-top:8px}
+.tree-shape{position:relative;width:0;height:0;border-left:78px solid transparent;border-right:78px solid transparent;border-bottom:160px solid #1e765f;filter:drop-shadow(0 10px 12px #163c3b55)}
+.tree-shape:before{content:"";position:absolute;left:-62px;top:44px;border-left:62px solid transparent;border-right:62px solid transparent;border-bottom:125px solid #258c70}
+.tree-shape:after{content:"";position:absolute;left:-43px;top:91px;border-left:43px solid transparent;border-right:43px solid transparent;border-bottom:86px solid #32a17d}
+.tree-star{position:absolute;top:0;z-index:2;color:#ffdc76;font-size:25px;text-shadow:0 0 18px #ffcf65}
+.tree-trunk{position:absolute;bottom:2px;width:25px;height:34px;background:#77503f;border-radius:4px;z-index:-1}
+.ornament{position:absolute;z-index:3;font-size:13px;color:transparent;text-shadow:0 0 0 #ffffff}
+.o1{left:-43px;top:55px}.o2{left:20px;top:73px}.o3{left:-68px;top:98px}.o4{left:49px;top:115px}.o5{left:-28px;top:126px}.o6{left:4px;top:143px}.o7{left:-7px;top:36px}.o8{left:65px;top:85px}
+.ornament-pick{width:30px;height:30px;padding:0;border-radius:50%;font-size:19px;background:#ffffff35;border:2px solid #ffffff70}
+.ornament-pick[data-color="pink"]{color:#ff75b7}.ornament-pick[data-color="blue"]{color:#66dfff}.ornament-pick[data-color="gold"]{color:#ffcf61}.ornament-pick[data-color="mint"]{color:#68e3b2}.ornament-pick[data-color="violet"]{color:#c79bff}.ornament-pick[data-color="red"]{color:#ff626f}.ornament-pick[data-color="white"]{color:#fff}.ornament-pick[data-color="rainbow"]{color:#e77bff}
+.ornament-tools{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.ornament.decorated{color:var(--ornament)!important;text-shadow:0 0 10px var(--ornament),0 0 3px #fff}
+.achievement-list{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+.achievement{display:flex;align-items:center;gap:9px;padding:12px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff22;min-width:0}
+.achievement>span{font-size:22px}.achievement div{min-width:0;flex:1}.achievement b{display:block;font-size:10px}.achievement small{display:block;color:var(--muted);font-size:9px;line-height:1.4;margin-top:4px}.achievement em{font-size:12px;font-style:normal}
+.achievement.unlocked{background:#fff6c733;border-color:#ffdf8a99}.achievement.unlocked em{display:none}
+@media(max-width:850px){.achievement-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.feature-grid{grid-template-columns:1fr}.achievement-list{grid-template-columns:1fr 1fr}.panel{padding:16px}.scene-buttons button{flex:1 1 44%}}
+
+@media(max-width:720px){header{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:1fr}.gameframe{height:72vh;min-height:500px}.unitbox{height:100px}}
+</style>
+</head>
+<body class="candy" data-scene="vice">
+<canvas id="snow"></canvas>
+<header>
+ <div class="logo">❄ FROST<b>BOUND 2027</b></div>
+ <nav><button id="themeBtn" type="button">✦ Сменить Candy-тему</button></nav>
+</header>
+<main>
+ <section class="hero">
+  <div class="eyebrow">✦ WINTER SPECIAL EDITION ✦</div>
+  <h1>ЗИМА.<br><span>МАГИЯ.</span><br>2027.</h1>
+  <p class="sub">Счёт до полуночи. Неоновая зима, огни большого города и немного магии.</p>
+  <div class="clock">
+   <div class="unitbox"><div class="num" id="days">000</div><div class="caption">ДНЕЙ</div></div><div class="colon">:</div>
+   <div class="unitbox"><div class="num" id="hours">00</div><div class="caption">ЧАСОВ</div></div><div class="colon">:</div>
+   <div class="unitbox"><div class="num" id="minutes">00</div><div class="caption">МИНУТ</div></div><div class="colon">:</div>
+   <div class="unitbox"><div class="num" id="seconds">00</div><div class="caption">СЕКУНД</div></div>
+  </div>
+  <div class="note" id="countdownNote">❄ Каждая секунда приближает Новый год.</div>
+  <div class="actions"><button class="primary" type="button" id="enterBtn">Устали от нового года? Тогда вам сюда</button></div>
+ </section>
+ <section class="interactive-world" aria-label="Интерактивная зимняя зона">
+  <h2 class="section-title">ЗИМНИЙ CITY BREAK</h2>
+  <p class="section-intro">Выбирай атмосферу, включай своё радио, укрась ёлку и открывай достижения.</p>
+  <div class="scene-panel panel">
+   <div class="panel-heading"><span>✦ ВЫБЕРИ ФОН</span><small>NEON WINTER CITY</small></div>
+   <div class="scene-buttons">
+    <button class="scene-btn active" data-scene="vice">🌴 Vice Winter</button>
+    <button class="scene-btn" data-scene="aurora">🌌 Северное сияние</button>
+    <button class="scene-btn" data-scene="forest">🌲 Снежный лес</button>
+    <button class="scene-btn" data-scene="night">🌃 Неоновый город</button>
+   </div>
+   <div class="scene-caption" id="sceneCaption">Розово-золотой закат, пальмы в снегу и огни зимнего мегаполиса.</div>
+  </div>
+  <div class="feature-grid">
+   <article class="panel radio-panel">
+    <div class="panel-heading"><span>📻 FROST FM</span><small>LIVE FROM WINTER CITY</small></div>
+    <div class="radio-display">
+     <div class="radio-eq" id="radioEq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+     <div><div class="radio-station" id="radioStation">WINTER LO-FI</div><div class="radio-state" id="radioState">ЭФИР ОСТАНОВЛЕН</div></div>
+    </div>
+    <div class="station-list">
+     <button class="station active" data-station="lofi">01 · Winter Lo‑Fi</button>
+     <button class="station" data-station="fire">02 · Камин и метель</button>
+     <button class="station" data-station="chiptune">03 · 8-bit Holidays</button>
+    </div>
+    <button class="primary radio-toggle" id="radioToggle" type="button">▶ Включить радио</button>
+    <p class="microcopy">Звуки создаются прямо в браузере — внешние треки не нужны.</p>
+   </article>
+   <article class="panel tree-panel">
+    <div class="panel-heading"><span>🎄 СОБЕРИ ЁЛКУ</span><small id="ornamentCount">0 / 8 УКРАШЕНИЙ</small></div>
+    <div class="tree-stage">
+     <div class="tree-star">✦</div><div class="tree-shape"><span class="ornament o1">●</span><span class="ornament o2">●</span><span class="ornament o3">●</span><span class="ornament o4">●</span><span class="ornament o5">●</span><span class="ornament o6">●</span><span class="ornament o7">●</span><span class="ornament o8">●</span></div><div class="tree-trunk"></div>
+    </div>
+    <div class="ornament-tools" id="ornamentTools">
+     <button class="ornament-pick" data-color="pink" aria-label="Розовая игрушка">●</button>
+     <button class="ornament-pick" data-color="blue" aria-label="Голубая игрушка">●</button>
+     <button class="ornament-pick" data-color="gold" aria-label="Золотая игрушка">●</button>
+     <button class="ornament-pick" data-color="mint" aria-label="Мятная игрушка">●</button>
+     <button class="ornament-pick" data-color="violet" aria-label="Фиолетовая игрушка">●</button>
+     <button class="ornament-pick" data-color="red" aria-label="Красная игрушка">●</button>
+     <button class="ornament-pick" data-color="white" aria-label="Снежная игрушка">●</button>
+     <button class="ornament-pick" data-color="rainbow" aria-label="Радужная игрушка">✦</button>
+    </div>
+    <p class="microcopy">Нажимай на игрушки, чтобы украшать ёлку.</p>
+   </article>
+  </div>
+  <article class="panel achievements-panel">
+   <div class="panel-heading"><span>🏆 ТВОИ ДОСТИЖЕНИЯ</span><small id="achievementProgress">0 / 5 ОТКРЫТО</small></div>
+   <div class="achievement-list">
+    <div class="achievement locked" id="ach-radio"><span>📻</span><div><b>На своей волне</b><small>Включить зимнее радио</small></div><em>🔒</em></div>
+    <div class="achievement locked" id="ach-tree"><span>🎄</span><div><b>Дизайнер праздника</b><small>Украсить ёлку 4 игрушками</small></div><em>🔒</em></div>
+    <div class="achievement locked" id="ach-themes"><span>🎨</span><div><b>Смена настроения</b><small>Переключить тему оформления</small></div><em>🔒</em></div>
+    <div class="achievement locked" id="ach-scenes"><span>🌆</span><div><b>Турист по мирам</b><small>Посетить 3 разных фона</small></div><em>🔒</em></div>
+    <div class="achievement locked" id="ach-all"><span>✨</span><div><b>Зимняя легенда</b><small>Открыть все остальные достижения</small></div><em>🔒</em></div>
+   </div>
+  </article>
+ </section>
+ <section id="game" hidden>
+  <h2 class="section-title">❄ FROSTBOUND DOOM</h2>
+  <div class="game-shell">
+   <div class="gamebar"><div><strong>DOOM / BROWSER EDITION</strong><br><span class="status"><i class="dot"></i> БРАУЗЕРНЫЙ ДВИЖОК · БЕЗ УСТАНОВКИ</span></div></div>
+   <iframe class="gameframe" id="doomFrame" title="DOOM — браузерная игра" data-src="https://bmander.github.io/wasmdoom/" loading="lazy" allow="autoplay; fullscreen; gamepad; pointer-lock" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+   <div class="game-help">
+    <b>Как начать:</b> нажми <b>PLAY DOOM</b> в окне игры. WAD уже включён в опубликованную браузерную сборку — ничего скачивать или загружать вручную не нужно.<br>
+    <b>Управление:</b> W/S — вперёд/назад · A/D — стрейф · ←/→ — поворот · F или Ctrl — огонь · Space/E — открыть дверь · Shift — бег · Tab — карта · Esc — меню/освободить мышь. Нажми по игровому окну, чтобы захватить мышь.<br>
+    <span class="hint">Важно:</span> для запуска нужен интернет, поскольку сам игровой движок и WASM-файлы загружаются с публичного игрового хостинга. Игра появится прямо на странице после нажатия кнопки выше.
+   </div>
+  </div>
+ </section>
+</main>
+<footer>FROSTBOUND 2027 · WINTER CITY EXPERIENCE</footer>
+<script>
+'use strict';
+const DOOM_URL='https://bmander.github.io/wasmdoom/';
+const deadline=new Date('2027-01-01T00:00:00');
+function tick(){
+ const ms=Math.max(0,deadline-Date.now()),d=Math.floor(ms/86400000),h=Math.floor(ms/3600000)%24,m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;
+ document.getElementById('days').textContent=String(d).padStart(3,'0');
+ document.getElementById('hours').textContent=String(h).padStart(2,'0');
+ document.getElementById('minutes').textContent=String(m).padStart(2,'0');
+ document.getElementById('seconds').textContent=String(s).padStart(2,'0');
+ document.getElementById('countdownNote').textContent=ms===0?'🎉 С Новым 2027 годом!':'❄ До Нового года осталось '+d+' дней. Пусть зима будет волшебной.';
+}
+tick();setInterval(tick,250);
+let theme=2;
+function cycleTheme(){
+ theme=(theme+1)%3;
+ document.body.classList.toggle('neon',theme===1);
+ document.body.classList.toggle('candy',theme===2);
+ document.getElementById('themeBtn').textContent=['✦ Ледяная тема','✦ Неоновая тема','✦ Candy-тема'][theme];
+ unlock('themes',true);
+}
+document.getElementById('themeBtn').addEventListener('click',cycleTheme);
+function goGame(){
+ const section=document.getElementById('game');
+ const frame=document.getElementById('doomFrame');
+ section.hidden=false;
+ if(!frame.src || frame.src==='about:blank') frame.src=frame.dataset.src;
+ section.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('enterBtn').addEventListener('click',goGame);
+
+// Winter city backgrounds
+const sceneCopy={
+ vice:'Розово-золотой закат, пальмы в снегу и огни зимнего мегаполиса.',
+ aurora:'Холодное северное сияние над заснеженным горизонтом.',
+ forest:'Тихий хвойный лес, мягкий снег и морозный рассвет.',
+ night:'Неоновые вывески, ночной город и розово-фиолетовые огни.'
+};
+const visitedScenes=new Set(['vice']);
+document.querySelectorAll('.scene-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ document.body.dataset.scene=btn.dataset.scene;
+ document.querySelectorAll('.scene-btn').forEach(b=>b.classList.toggle('active',b===btn));
+ document.getElementById('sceneCaption').textContent=sceneCopy[btn.dataset.scene];
+ visitedScenes.add(btn.dataset.scene);unlock('scenes',visitedScenes.size>=3);
+}));
+
+// Browser-generated radio: original tones/noise only, no external music files.
+let audioCtx=null,radioOn=false,station='lofi',radioNodes=[],radioTimer=null;
+const notes=[261.63,329.63,392,493.88,392,329.63,293.66,349.23];
+function stopRadio(){
+ if(radioTimer)clearInterval(radioTimer);radioTimer=null;
+ radioNodes.forEach(n=>{try{n.stop?.();n.disconnect?.()}catch(e){}});
+ radioNodes=[];radioOn=false;
+ document.getElementById('radioEq').classList.remove('playing');
+ document.getElementById('radioState').textContent='ЭФИР ОСТАНОВЛЕН';
+ document.getElementById('radioToggle').textContent='▶ Включить радио';
+}
+function tone(freq,duration=1,type='sine',gain=.025){
+ const osc=audioCtx.createOscillator(),amp=audioCtx.createGain();
+ osc.type=type;osc.frequency.value=freq;amp.gain.value=gain;
+ osc.connect(amp);amp.connect(audioCtx.destination);osc.start();
+ amp.gain.setTargetAtTime(0,audioCtx.currentTime+duration-.15,.08);
+ osc.stop(audioCtx.currentTime+duration);radioNodes.push(osc);
+}
+function startRadio(){
+ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ audioCtx.resume();radioOn=true;
+ document.getElementById('radioEq').classList.add('playing');
+ document.getElementById('radioState').textContent='СЕЙЧАС В ЭФИРЕ';
+ document.getElementById('radioToggle').textContent='Ⅱ Выключить радио';
+ unlock('radio',true);
+ if(station==='lofi'){
+  let i=0;const play=()=>{tone(notes[i%notes.length],.9,'triangle',.018);if(i%4===0)tone(notes[(i+2)%notes.length]/2,1.3,'sine',.012);i++;};
+  play();radioTimer=setInterval(play,850);
+ }else if(station==='chiptune'){
+  let i=0;const play=()=>{tone(notes[(i*3)%notes.length]*2,.18,'square',.012);i++;};
+  play();radioTimer=setInterval(play,220);
+ }else{
+  const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.12;
+  const noise=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),amp=audioCtx.createGain();
+  noise.buffer=buffer;noise.loop=true;filter.type='lowpass';filter.frequency.value=550;amp.gain.value=.18;
+  noise.connect(filter);filter.connect(amp);amp.connect(audioCtx.destination);noise.start();radioNodes.push(noise);
+  radioTimer=setInterval(()=>tone(110+Math.random()*35,.08,'sine',.018),700);
+ }
+}
+document.querySelectorAll('.station').forEach(btn=>btn.addEventListener('click',()=>{
+ station=btn.dataset.station;document.querySelectorAll('.station').forEach(b=>b.classList.toggle('active',b===btn));
+ document.getElementById('radioStation').textContent=btn.textContent.replace(/^\d+ · /,'').toUpperCase();
+ if(radioOn){stopRadio();startRadio();}
+}));
+document.getElementById('radioToggle').addEventListener('click',()=>radioOn?stopRadio():startRadio());
+
+// Decorate the tree by placing the next available ornament.
+let decorated=0;
+document.querySelectorAll('.ornament-pick').forEach(btn=>btn.addEventListener('click',()=>{
+ if(decorated>=8)decorated=0;
+ const ornament=document.querySelector('.o'+(decorated+1));
+ ornament.style.color=getComputedStyle(btn).color;
+ ornament.style.textShadow='0 0 10px '+getComputedStyle(btn).color+', 0 0 3px white';
+ ornament.classList.add('decorated');decorated++;
+ document.getElementById('ornamentCount').textContent=decorated+' / 8 УКРАШЕНИЙ';
+ unlock('tree',decorated>=4);
+}));
+
+// Achievements
+const unlocked=new Set();
+function unlock(id,condition){if(!condition||unlocked.has(id))return;unlocked.add(id);
+ const card=document.getElementById('ach-'+id);if(card){card.classList.remove('locked');card.classList.add('unlocked');card.querySelector('em').textContent='✓';}
+ document.getElementById('achievementProgress').textContent=unlocked.size+' / 5 ОТКРЫТО';
+ if(unlocked.size>=4)unlock('all',true);
+}
+
+const snow=document.getElementById('snow'),c=snow.getContext('2d');let flakes=[];
+function resize(){snow.width=innerWidth;snow.height=innerHeight;flakes=Array.from({length:95},()=>({x:Math.random()*snow.width,y:Math.random()*snow.height,r:Math.random()*2.5+.5,v:Math.random()*1.3+.3,dx:Math.random()-.5}));}
+function animate(){c.clearRect(0,0,snow.width,snow.height);c.fillStyle=theme===2?'#ee8db5':'#e5f8ff';for(const f of flakes){c.beginPath();c.arc(f.x,f.y,f.r,0,Math.PI*2);c.fill();f.y+=f.v;f.x+=f.dx;if(f.y>snow.height){f.y=-5;f.x=Math.random()*snow.width;}if(f.x<0)f.x=snow.width;if(f.x>snow.width)f.x=0;}requestAnimationFrame(animate);}
+addEventListener('resize',resize);resize();animate();
+</script>
+</body>
+</html>
